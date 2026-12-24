@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy Birthday Nikita</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #0a0a0a;
+      color: #2c2623;
+      overflow-x: hidden;
+    }
+
+    /* 1. Red Theater Curtain */
+    #curtain-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      cursor: pointer;
+      transition: opacity 0.8s ease 1.1s, visibility 0.8s ease 1.1s;
+    }
+    #curtain-overlay.open {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .curtain {
+      width: 50%;
+      height: 100%;
+      background: repeating-linear-gradient(
+        90deg,
+        #4a0707 0px,
+        #8f1111 22px,
+        #c41e1e 42px,
+        #750c0c 64px,
+        #3b0404 82px
+      );
+      box-shadow: inset 0 0 80px rgba(0, 0, 0, 0.75);
+      transition: transform 1.4s cubic-bezier(0.77, 0, 0.175, 1);
+    }
+    #curtain-overlay.open .curtain-left { transform: translateX(-100%); }
+    #curtain-overlay.open .curtain-right { transform: translateX(100%); }
+    .curtain-prompt {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(20, 4, 4, 0.78);
+      border: 1px solid rgba(255, 215, 170, 0.6);
+      color: #f8e5c8;
+      padding: 14px 32px;
+      border-radius: 999px;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.25rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      backdrop-filter: blur(6px);
+      pointer-events: none;
+    }
+
+    /* 2. Hero Counter & Realistic Balloons */
+    .hero-section {
+      position: relative;
+      min-height: 100vh;
+      background: radial-gradient(circle at 50% 45%, #1c1618 0%, #080808 75%);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      text-align: center;
+      padding: 40px 20px;
+    }
+    .counter-number {
+      font-size: clamp(6rem, 20vw, 12rem);
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.04em;
+      z-index: 2;
+    }
+    .hero-subtitle {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2rem, 6vw, 3.8rem);
+      letter-spacing: 0.08em;
+      margin-top: 8px;
+      opacity: 0;
+      transform: translateY(16px);
+      transition: all 1s ease;
+      z-index: 2;
+    }
+    .hero-subtitle.show { opacity: 1; transform: translateY(0); }
+    .counting-label {
+      margin-top: 32px;
+      font-size: 0.72rem;
+      letter-spacing: 0.35em;
+      color: rgba(255, 255, 255, 0.58);
+      text-transform: uppercase;
+      z-index: 2;
+    }
+    .balloons-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 1.1s ease;
+      z-index: 1;
+    }
+    .balloons-layer.show { opacity: 1; }
+    .balloon-svg {
+      position: absolute;
+      bottom: -240px;
+      width: clamp(78px, 11vw, 118px);
+      height: auto;
+      filter: drop-shadow(0 18px 26px rgba(0, 0, 0, 0.45));
+      animation: balloonRise var(--dur, 12s) ease-in-out var(--delay, 0s) infinite;
+    }
+    @keyframes balloonRise {
+      0% { transform: translate3d(0, 0, 0) rotate(var(--tilt, -3deg)); }
+      25% { transform: translate3d(18px, -32vh, 0) rotate(4deg); }
+      50% { transform: translate3d(-16px, -65vh, 0) rotate(-5deg); }
+      75% { transform: translate3d(14px, -98vh, 0) rotate(3deg); }
+      100% { transform: translate3d(-6px, -138vh, 0) rotate(var(--tilt, -3deg)); }
+    }
+
+    /* Floating Music Player */
+    .music-widget {
+      position: fixed;
+      left: 16px;
+      bottom: 16px;
+      z-index: 500;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(18, 18, 18, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #fff;
+      padding: 8px 14px 8px 8px;
+      border-radius: 12px;
+      backdrop-filter: blur(10px);
+      font-size: 0.78rem;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+    .music-cover {
+      width: 36px;
+      height: 36px;
+      border-radius: 6px;
+      background: linear-gradient(135deg, #f3a6b8, #7b5e7b);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+    }
+    .music-info strong { display: block; font-weight: 600; font-size: 0.78rem; }
+    .music-info span { color: rgba(255, 255, 255, 0.65); font-size: 0.68rem; }
+    .music-controls { display: flex; align-items: center; gap: 6px; margin-left: 6px; }
+    .music-btn {
+      background: #fff;
+      color: #111;
+      border: none;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 0.72rem;
+      font-weight: bold;
+    }
+    .music-btn.secondary {
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      width: auto;
+      padding: 0 9px;
+      border-radius: 999px;
+      font-size: 0.66rem;
+      letter-spacing: 0.04em;
+    }
+
+    /* 3. Cream Paper Title, Scattered Polaroids & Gallery */
+    .paper-section {
+      background: #f6f2ea;
+      background-image: radial-gradient(rgba(0, 0, 0, 0.03) 1px, transparent 0);
+      background-size: 20px 20px;
+      padding: 80px 20px 90px;
+      text-align: center;
+    }
+    .section-eyebrow {
+      font-size: 0.65rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: #8b7e74;
+      margin-bottom: 12px;
+    }
+    .display-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2.8rem, 8vw, 5.2rem);
+      font-weight: 500;
+      line-height: 0.98;
+      color: #2f2a26;
+      margin-bottom: 36px;
+    }
+    .polaroid-cluster {
+      position: relative;
+      max-width: 520px;
+      height: 255px;
+      margin: 0 auto 36px;
+    }
+    .cluster-card {
+      position: absolute;
+      width: 118px;
+      background: #fff;
+      padding: 6px 6px 20px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.16);
+      border-radius: 2px;
+      transition: transform 0.3s ease, z-index 0.3s;
+    }
+    .cluster-card:hover { transform: scale(1.12) rotate(0deg) !important; z-index: 20; }
+    .cluster-card img {
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      object-fit: cover;
+      object-position: 50% 15%;
+      display: block;
+    }
+    .intro-wish {
+      max-width: 480px;
+      margin: 0 auto 60px;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.18rem;
+      line-height: 1.6;
+      color: #4f4640;
+    }
+    .polaroid-grid {
+      max-width: 680px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 28px 22px;
+      padding: 0 12px;
+    }
+    @media (min-width: 640px) {
+      .polaroid-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    .polaroid {
+      background: #fff;
+      padding: 8px 8px 26px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.12);
+      border-radius: 2px;
+      transition: transform 0.35s ease;
+    }
+    .polaroid:hover { transform: scale(1.06) rotate(0deg) !important; }
+    .polaroid img {
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      object-fit: cover;
+      object-position: 50% 15%;
+      display: block;
+    }
+    .polaroid-caption {
+      font-family: 'Caveat', cursive;
+      font-size: 1.1rem;
+      color: #3f3833;
+      margin-top: 8px;
+    }
+
+    /* 4. Vogue Magazine Flipbook */
+    .magazine-section {
+      background: #e9e4da;
+      padding: 80px 20px;
+      text-align: center;
+    }
+    .magazine-book {
+      max-width: 540px;
+      margin: 0 auto;
+      background: #fffdf9;
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.18);
+      border-radius: 4px;
+      overflow: hidden;
+      min-height: 460px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .mag-page { display: none; padding: 28px 24px; animation: fadeIn 0.45s ease; }
+    .mag-page.active { display: block; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .vogue-masthead {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 3.4rem;
+      letter-spacing: 0.14em;
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: #1c1917;
+    }
+    .mag-cover-img {
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      max-height: 360px;
+      object-fit: cover;
+      object-position: 50% 15%;
+      border-radius: 2px;
+    }
+    .mag-spread-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      text-align: left;
+      align-items: center;
+    }
+    .mag-spread-grid img {
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      max-height: 290px;
+      object-fit: cover;
+      object-position: 50% 15%;
+      border-radius: 2px;
+    }
+    .mag-spread-text h3 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.5rem;
+      margin-bottom: 8px;
+    }
+    .mag-spread-text p { font-size: 0.85rem; line-height: 1.6; color: #554c46; }
+    .mag-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 14px;
+      background: #1f1c1a;
+      color: #fff;
+      font-size: 0.78rem;
+    }
+    .mag-controls button {
+      background: rgba(255, 255, 255, 0.14);
+      border: none;
+      color: #fff;
+      padding: 6px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 0.74rem;
+      letter-spacing: 0.08em;
+    }
+    .mag-controls button:hover { background: rgba(255, 255, 255, 0.28); }
+
+    /* 5. Photo Collage */
+    .collage-section { background: #111; padding: 12px; }
+    .collage-grid {
+      max-width: 720px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .collage-grid img {
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      max-height: 360px;
+      object-fit: cover;
+      object-position: 50% 15%;
+      border-radius: 4px;
+      display: block;
+    }
+    .collage-feature {
+      grid-column: span 2;
+      aspect-ratio: 16 / 10 !important;
+      max-height: 380px !important;
+    }
+
+    /* 6. Lanyard / Birthday Pass */
+    .lanyard-section {
+      background: #f2ece3;
+      padding: 0 20px 80px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .lanyard-strap {
+      width: 16px;
+      height: 70px;
+      background: linear-gradient(90deg, #1d4e89, #2b6cb0, #1d4e89);
+      border-radius: 0 0 4px 4px;
+    }
+    .lanyard-clip {
+      width: 28px;
+      height: 16px;
+      background: #888;
+      border-radius: 4px;
+      margin-bottom: -6px;
+      z-index: 2;
+    }
+    .lanyard-card {
+      width: 260px;
+      background: #fffcf7;
+      border: 1px solid #dfd6c9;
+      border-radius: 12px;
+      padding: 28px 20px;
+      text-align: center;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.12);
+    }
+    .lanyard-card h3 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.7rem;
+      line-height: 1.1;
+      letter-spacing: 0.06em;
+      color: #2f2a26;
+      margin-bottom: 12px;
+    }
+    .lanyard-badge-circle {
+      width: 90px;
+      height: 90px;
+      margin: 10px auto 0;
+      border-radius: 50%;
+      border: 2px dashed #c8b8a6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Caveat', cursive;
+      font-size: 1.35rem;
+      color: #7c6f64;
+    }
+
+    /* 7. Wax Seal Envelope */
+    .envelope-section {
+      background: #7c746c;
+      color: #f4eee6;
+      padding: 90px 20px;
+      text-align: center;
+    }
+    .envelope-hint {
+      font-size: 0.7rem;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      margin-bottom: 30px;
+      opacity: 0.92;
+    }
+    .envelope-wrap {
+      position: relative;
+      width: 300px;
+      height: 195px;
+      margin: 0 auto;
+      cursor: pointer;
+    }
+    .envelope-body {
+      position: absolute;
+      inset: 0;
+      background: #efe6d8;
+      border-radius: 4px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
+    }
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 0;
+      height: 0;
+      border-left: 150px solid transparent;
+      border-right: 150px solid transparent;
+      border-top: 108px solid #e2d5c1;
+      transform-origin: top;
+      transition: transform 0.7s ease;
+      z-index: 3;
+    }
+    .wax-seal {
+      position: absolute;
+      top: 86px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #c93b2b, #7d190f);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+      z-index: 4;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #f9d8c4;
+      font-size: 1rem;
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+    .letter-card {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 12px;
+      background: #fffaf2;
+      color: #3a312b;
+      padding: 20px 18px;
+      border-radius: 4px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+      transform: translateY(0);
+      opacity: 0;
+      transition: all 0.8s ease 0.35s;
+      z-index: 2;
+      text-align: center;
+    }
+    .letter-card h4 { font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; margin-bottom: 6px; }
+    .letter-card p { font-family: 'Cormorant Garamond', serif; font-size: 0.94rem; line-height: 1.45; color: #5b4f47; }
+    .envelope-wrap.opened .envelope-flap { transform: rotateX(180deg); z-index: 1; }
+    .envelope-wrap.opened .wax-seal { opacity: 0; transform: translateX(-50%) scale(0.5); }
+    .envelope-wrap.opened .letter-card { opacity: 1; transform: translateY(-115px); z-index: 5; }
+
+    /* 8. Dark-Mode iMessage Chat */
+    .chat-section {
+      background: #000;
+      color: #fff;
+      padding: 70px 16px 90px;
+      display: flex;
+      justify-content: center;
+    }
+    .chat-phone {
+      width: 100%;
+      max-width: 400px;
+      background: #0c0c0d;
+      border: 1px solid #262629;
+      border-radius: 26px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-height: 460px;
+    }
+    .chat-header {
+      padding: 16px 18px;
+      background: rgba(24, 24, 27, 0.9);
+      border-bottom: 1px solid #232326;
+      text-align: center;
+    }
+    .chat-avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ff7eb3, #ff758c);
+      margin: 0 auto 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+    }
+    .chat-header strong { font-size: 0.9rem; display: block; }
+    .chat-header span { font-size: 0.7rem; color: #8e8e93; }
+    .chat-messages {
+      flex: 1;
+      padding: 18px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .bubble {
+      max-width: 84%;
+      padding: 10px 14px;
+      border-radius: 18px;
+      font-size: 0.88rem;
+      line-height: 1.45;
+      align-self: flex-end;
+      background: #0a84ff;
+      color: #fff;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.45s ease;
+    }
+    .bubble.show { opacity: 1; transform: translateY(0); }
+    .chat-input-bar {
+      padding: 10px 14px;
+      border-top: 1px solid #232326;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #111113;
+    }
+    .chat-input-fake {
+      flex: 1;
+      border: 1px solid #3a3a3c;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 0.8rem;
+      color: #8e8e93;
+    }
+  </style>
+</head>
+<body>
+  <!-- Drop song.mp3 next to index.html for real audio; otherwise the soft piano fallback plays -->
+  <audio id="bgMusic" src="song.mp3" loop preload="auto"></audio>
+
+  <!-- 1. Curtain -->
+  <div id="curtain-overlay" onclick="openCurtain()">
+    <div class="curtain curtain-left"></div>
+    <div class="curtain curtain-right"></div>
+    <div class="curtain-prompt">Tap to Open</div>
+  </div>
+
+  <!-- 2. Hero Counter & Realistic Balloons -->
+  <section class="hero-section">
+    <div class="balloons-layer" id="balloons"></div>
+
+    <div class="counter-number" id="yearCounter">1</div>
+    <div class="hero-subtitle" id="heroSubtitle">Happy 23rd, Nikita</div>
+    <div class="counting-label">COUNTING THE YEARS</div>
+  </section>
+
+  <!-- Floating Music Player -->
+  <div class="music-widget">
+    <div class="music-cover">♪</div>
+    <div class="music-info">
+      <strong>Happy Birthday Song</strong>
+      <span id="audioStatus">Soft Piano · Full Page</span>
+    </div>
+    <div class="music-controls">
+      <button class="music-btn" id="musicBtn" onclick="toggleMusic()">▶</button>
+      <button class="music-btn secondary" id="muteBtn" onclick="toggleMute()">MUTE</button>
+    </div>
+  </div>
+
+  <!-- 3. Cream Paper Title, Scattered Polaroids & Gallery -->
+  <section class="paper-section">
+    <div class="section-eyebrow">A LITTLE CELEBRATION FOR</div>
+    <h1 class="display-title">Happy<br>Birthday<br>Nikita</h1>
+
+    <div class="polaroid-cluster">
+      <div class="cluster-card" style="left:3%; top:28px; transform:rotate(-13deg);">
+        <img data-photo="1.jpg.jpg" alt="Nikita in golden grass">
+      </div>
+      <div class="cluster-card" style="left:21%; top:8px; transform:rotate(7deg); z-index:2;">
+        <img data-photo="2.jpg.jpg" alt="Nikita smiling">
+      </div>
+      <div class="cluster-card" style="left:41%; top:44px; transform:rotate(-5deg); z-index:3;">
+        <img data-photo="4.jpg.jpg" alt="Nikita in saree">
+      </div>
+      <div class="cluster-card" style="left:59%; top:16px; transform:rotate(10deg); z-index:2;">
+        <img data-photo="6.jpg.jpg" alt="Nikita outdoor portrait">
+      </div>
+      <div class="cluster-card" style="left:75%; top:46px; transform:rotate(-8deg);">
+        <img data-photo="8.jpg.jpg" alt="Nikita evening portrait">
+      </div>
+    </div>
+
+    <p class="intro-wish">
+      Happy 23rd to the best friend who knows every chaotic chapter, every honest rant, and every reason I still laugh this hard. Here's to another year of zero dull days and stories we'll never outgrow.
+    </p>
+
+    <div class="polaroid-grid">
+      <div class="polaroid" style="transform:rotate(-3deg);">
+        <img data-photo="2.jpg.jpg" alt="Nikita side smile">
+        <div class="polaroid-caption">Main Character 🙄</div>
+      </div>
+      <div class="polaroid" style="transform:rotate(3deg);">
+        <img data-photo="7.jpg.jpg" alt="Nikita by gate">
+        <div class="polaroid-caption">Zero Filter 😊</div>
+      </div>
+      <div class="polaroid" style="transform:rotate(-2deg);">
+        <img data-photo="4.jpg.jpg" alt="Nikita festive look">
+        <div class="polaroid-caption">Pure Grace ✨</div>
+      </div>
+      <div class="polaroid" style="transform:rotate(4deg);">
+        <img data-photo="6.jpg.jpg" alt="Nikita portrait">
+        <div class="polaroid-caption">Day-One Energy 💛</div>
+      </div>
+      <div class="polaroid" style="transform:rotate(-4deg);">
+        <img data-photo="1.jpg.jpg" alt="Nikita golden hour">
+        <div class="polaroid-caption">Golden Hour ☀️</div>
+      </div>
+      <div class="polaroid" style="transform:rotate(2deg);">
+        <img data-photo="8.jpg.jpg" alt="Nikita night shot">
+        <div class="polaroid-caption">Forever Friend 🙌</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Vogue Flipbook Magazine -->
+  <section class="magazine-section">
+    <div class="magazine-book">
+      <div class="mag-page active">
+        <div class="vogue-masthead">VOGUE</div>
+        <img class="mag-cover-img" data-photo="9.jpg.jpg" alt="Nikita 23rd birthday cover">
+      </div>
+      <div class="mag-page">
+        <div class="mag-spread-grid">
+          <img data-photo="5.jpg.jpg" alt="Nikita among trees">
+          <div class="mag-spread-text">
+            <h3>The 23rd Issue</h3>
+            <p>Happy 23rd, Nikita. Thank you for your honesty, your kindness, and all the laughs we share.</p>
+          </div>
+        </div>
+      </div>
+      <div class="mag-page">
+        <div class="mag-spread-grid">
+          <div class="mag-spread-text">
+            <h3>Unfiltered Archives</h3>
+            <p>Here is to more simple plans, good talks, and happy days ahead in this new year.</p>
+          </div>
+          <img data-photo="3.jpg.jpg" alt="Nikita in field">
+        </div>
+      </div>
+
+      <div class="mag-controls">
+        <button onclick="changeMagPage(-1)">PREV</button>
+        <span id="magCounter">1 / 3</span>
+        <button onclick="changeMagPage(1)">NEXT</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Photo Collage -->
+  <section class="collage-section">
+    <div class="collage-grid">
+      <img data-photo="2.jpg.jpg" alt="Nikita 1">
+      <img data-photo="6.jpg.jpg" alt="Nikita 2">
+      <img data-photo="7.jpg.jpg" alt="Nikita 3">
+      <img data-photo="8.jpg.jpg" alt="Nikita 4">
+      <img class="collage-feature" data-photo="5.jpg.jpg" alt="Nikita feature">
+    </div>
+  </section>
+
+  <!-- 6. Lanyard / Birthday Pass -->
+  <section class="lanyard-section">
+    <div class="lanyard-strap"></div>
+    <div class="lanyard-clip"></div>
+    <div class="lanyard-card">
+      <div class="section-eyebrow">BESTIE VIP PASS</div>
+      <h3>HAPPY<br>BIRTHDAY<br>NIKITA</h3>
+      <div class="lanyard-badge-circle">No. 23</div>
+    </div>
+  </section>
+
+  <!-- 7. Wax Seal Envelope -->
+  <section class="envelope-section">
+    <div class="envelope-hint">PRESS THE WAX SEAL TO OPEN</div>
+    <div class="envelope-wrap" id="envelope" onclick="this.classList.toggle('opened')">
+      <div class="envelope-body"></div>
+      <div class="envelope-flap"></div>
+      <div class="wax-seal">★</div>
+      <div class="letter-card">
+        <h4>Dear Nikita,</h4>
+        <p>No matter how busy life gets, I'm always in your corner. May 23 bring you peace, big opportunities, and people who match your energy.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. Dark-Mode iMessage Chat -->
+  <section class="chat-section" id="chatSection">
+    <div class="chat-phone">
+      <div class="chat-header">
+        <div class="chat-avatar">🎉</div>
+        <strong>Nikita</strong>
+        <span>iMessage · Today</span>
+      </div>
+      <div class="chat-messages" id="chatMessages">
+        <div class="bubble">Happy 23rd birthday 🎉</div>
+        <div class="bubble">Wishing you a year full of easy wins, zero drama, and a proper hangout soon.</div>
+        <div class="bubble">Save a slice of cake—our next catch-up is officially overdue.</div>
+      </div>
+      <div class="chat-input-bar">
+        <div class="chat-input-fake">iMessage</div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    // Build realistic SVG balloons with glossy shading, knot, and curved ribbon
+    (function buildRealisticBalloons() {
+      const layer = document.getElementById('balloons');
+      const items = [
+        { left: '8%',  dur: '12.5s', delay: '0s',   tilt: '-4deg', base: '#eab308', dark: '#9a6b00', light: '#fef08a', grad: 'g1' },
+        { left: '24%', dur: '14.2s', delay: '1.2s', tilt: '3deg',  base: '#14b8a6', dark: '#0f5c55', light: '#99f6e4', grad: 'g2' },
+        { left: '46%', dur: '11.4s', delay: '0.5s', tilt: '-2deg', base: '#ef4444', dark: '#7f1d1d', light: '#fecaca', grad: 'g3' },
+        { left: '66%', dur: '15.0s', delay: '1.9s', tilt: '4deg',  base: '#8b5cf6', dark: '#4c1d95', light: '#ddd6fe', grad: 'g4' },
+        { left: '83%', dur: '13.1s', delay: '0.9s', tilt: '-3deg', base: '#f97316', dark: '#7c2d12', light: '#fed7aa', grad: 'g5' }
+      ];
+
+      layer.innerHTML = items.map((b, idx) => `
+        <svg class="balloon-svg" viewBox="0 0 120 220" style="left:${b.left}; --dur:${b.dur}; --delay:${b.delay}; --tilt:${b.tilt};">
+          <defs>
+            <radialGradient id="${b.grad}_${idx}" cx="35%" cy="28%" r="72%">
+              <stop offset="0%" stop-color="${b.light}" stop-opacity="0.95"/>
+              <stop offset="38%" stop-color="${b.base}" stop-opacity="0.96"/>
+              <stop offset="100%" stop-color="${b.dark}" stop-opacity="1"/>
+            </radialGradient>
+          </defs>
+          <path d="M60 12 C96 12, 110 46, 110 78 C110 112, 82 132, 65 142 L55 142 C38 132, 10 112, 10 78 C10 46, 24 12, 60 12 Z" fill="url(#${b.grad}_${idx})"/>
+          <ellipse cx="40" cy="48" rx="11" ry="22" transform="rotate(-24 40 48)" fill="#ffffff" opacity="0.34"/>
+          <path d="M54 142 L66 142 L63 150 L57 150 Z" fill="${b.dark}"/>
+          <path d="M60 150 Q52 174 63 196 Q68 206 58 218" fill="none" stroke="rgba(255,255,255,0.52)" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+      `).join('');
+    })();
+
+    // Photo loader with automatic candidate fallback so broken extensions never leave blanks
+    (function wirePhotos() {
+      document.querySelectorAll('img[data-photo]').forEach((img) => {
+        const primary = img.getAttribute('data-photo');
+        const stem = primary.replace(/(\.jpg)+$/i, '');
+        const candidates = [
+          primary,
+          `${stem}.jpg`,
+          `${stem}.jpeg`,
+          `${stem}_2.jpg`,
+          '1.jpg.jpg',
+          '2.jpg.jpg',
+          '4.jpg.jpg',
+          '5.jpg.jpg',
+          '6.jpg.jpg',
+          '8.jpg.jpg',
+          '9.jpg.jpg'
+        ];
+        let i = 0;
+        img.src = candidates[i];
+        img.onerror = () => {
+          i += 1;
+          if (i < candidates.length) {
+            img.src = candidates[i];
+          }
+        };
+      });
+    })();
+
+    // Sweeter Web Audio Happy Birthday music-box / soft-piano fallback
+    let counterStarted = false;
+    let playing = false;
+    let muted = false;
+    let usingLocalFile = false;
+    let synthTimer = null;
+    let synthCtx = null;
+
+    const audio = document.getElementById('bgMusic');
+    const musicBtn = document.getElementById('musicBtn');
+    const muteBtn = document.getElementById('muteBtn');
+    const statusEl = document.getElementById('audioStatus');
+
+    const notes = [
+      [392.00, 0.42], [392.00, 0.22], [440.00, 0.65], [392.00, 0.65], [523.25, 0.65], [493.88, 1.05],
+      [392.00, 0.42], [392.00, 0.22], [440.00, 0.65], [392.00, 0.65], [587.33, 0.65], [523.25, 1.05],
+      [392.00, 0.42], [392.00, 0.22], [783.99, 0.65], [659.25, 0.65], [523.25, 0.65], [493.88, 0.65], [440.00, 1.05],
+      [698.46, 0.42], [698.46, 0.22], [659.25, 0.65], [523.25, 0.65], [587.33, 0.65], [523.25, 1.25]
+    ];
+
+    function playSoftPianoNote(freq, duration) {
+      if (!synthCtx || muted) return;
+      const now = synthCtx.currentTime;
+
+      const filter = synthCtx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(1450, now);
+      filter.Q.value = 0.6;
+
+      const master = synthCtx.createGain();
+      master.gain.setValueAtTime(0.0001, now);
+      master.gain.exponentialRampToValueAtTime(0.09, now + 0.04);
+      master.gain.exponentialRampToValueAtTime(0.0001, now + duration + 0.35);
+
+      const osc1 = synthCtx.createOscillator();
+      osc1.type = 'sine';
+      osc1.frequency.setValueAtTime(freq, now);
+
+      const osc2 = synthCtx.createOscillator();
+      osc2.type = 'sine';
+      osc2.frequency.setValueAtTime(freq * 2, now);
+
+      const overtoneGain = synthCtx.createGain();
+      overtoneGain.gain.setValueAtTime(0.14, now);
+
+      osc1.connect(filter);
+      osc2.connect(overtoneGain);
+      overtoneGain.connect(filter);
+      filter.connect(master);
+      master.connect(synthCtx.destination);
+
+      osc1.start(now);
+      osc2.start(now);
+      osc1.stop(now + duration + 0.4);
+      osc2.stop(now + duration + 0.4);
+    }
+
+    function startSweetSynth() {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      synthCtx = synthCtx || new AudioCtx();
+      if (synthCtx.state === 'suspended') synthCtx.resume();
+      usingLocalFile = false;
+      statusEl.textContent = 'Soft Piano · Looping';
+
+      let step = 0;
+      function tick() {
+        if (!playing || usingLocalFile) return;
+        const [freq, dur] = notes[step % notes.length];
+        playSoftPianoNote(freq, dur);
+        step += 1;
+        synthTimer = setTimeout(tick, dur * 1000 + 80);
+      }
+      tick();
+    }
+
+    function stopSweetSynth() {
+      clearTimeout(synthTimer);
+      synthTimer = null;
+    }
+
+    function startSong() {
+      playing = true;
+      musicBtn.textContent = '⏸';
+      audio.muted = muted;
+      audio.play().then(() => {
+        usingLocalFile = true;
+        stopSweetSynth();
+        statusEl.textContent = 'song.mp3 · Playing';
+      }).catch(() => {
+        startSweetSynth();
+      });
+    }
+
+    function pauseSong() {
+      playing = false;
+      musicBtn.textContent = '▶';
+      audio.pause();
+      stopSweetSynth();
+      statusEl.textContent = 'Paused';
+    }
+
+    function toggleMusic() {
+      if (!playing) startSong();
+      else pauseSong();
+    }
+
+    function toggleMute() {
+      muted = !muted;
+      audio.muted = muted;
+      muteBtn.textContent = muted ? 'UNMUTE' : 'MUTE';
+    }
+
+    audio.addEventListener('error', () => {
+      if (playing) startSweetSynth();
+    });
+
+    function openCurtain() {
+      document.getElementById('curtain-overlay').classList.add('open');
+      if (!playing) startSong();
+      if (!counterStarted) {
+        counterStarted = true;
+        setTimeout(startCounter, 900);
+      }
+    }
+
+    function startCounter() {
+      const target = 23;
+      let current = 1;
+      const el = document.getElementById('yearCounter');
+      const interval = setInterval(() => {
+        current++;
+        el.textContent = current;
+        if (current >= target) {
+          clearInterval(interval);
+          document.getElementById('heroSubtitle').classList.add('show');
+          document.getElementById('balloons').classList.add('show');
+        }
+      }, 65);
+    }
+
+    let magIndex = 0;
+    const magPages = document.querySelectorAll('.mag-page');
+    function changeMagPage(dir) {
+      magPages[magIndex].classList.remove('active');
+      magIndex = (magIndex + dir + magPages.length) % magPages.length;
+      magPages[magIndex].classList.add('active');
+      document.getElementById('magCounter').textContent = `${magIndex + 1} / ${magPages.length}`;
+    }
+
+    let chatPlayed = false;
+    const observer = new IntersectionObserver((entries) => {
+      if (entries[0].isIntersecting && !chatPlayed) {
+        chatPlayed = true;
+        const bubbles = document.querySelectorAll('#chatMessages .bubble');
+        bubbles.forEach((b, i) => {
+          setTimeout(() => b.classList.add('show'), i * 1100);
+        });
+      }
+    }, { threshold: 0.3 });
+    observer.observe(document.getElementById('chatSection'));
+  </script>
+</body>
+</html>
